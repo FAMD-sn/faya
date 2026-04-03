@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faya Flowers — Душанбе</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rose: #FF728F;
+      --rose-dark: #e85a78;
+      --rose-light: #ffd6df;
+      --cream: #FFF3C3;
+      --cream-dark: #f5e8a8;
+      --text: #3a2c2c;
+      --text-light: #8a7070;
+      --white: #ffffff;
+      --shadow: 0 15px 35px rgba(255,114,143,0.12);
+      --shadow-hover: 0 25px 50px rgba(255,114,143,0.22);
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      font-family:'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* PETALS CANVAS */
+    #petals-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* HEADER */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,243,195,0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,114,143,0.15);
+      padding: 14px 24px;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: var(--rose);
+      letter-spacing: 0.3px;
+    }
+    .lang-switcher {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,114,143,0.08);
+      border-radius: 30px;
+      padding: 4px;
+    }
+    .lang-btn {
+      background: none;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: all 0.25s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .lang-btn.active {
+      background: var(--rose);
+      color: white;
+    }
+    .header-contacts {
+      display: flex;
+      gap: 8px;
+    }
+    .header-contacts a {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      text-decoration: none;
+      font-size: 16px;
+      transition: transform 0.2s;
+    }
+    .header-contacts a:hover { transform: scale(1.15); }
+    .header-contacts a.wa { background: #25D366; color: white; }
+    .header-contacts a.tg { background: #229ED9; color: white; }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 58vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px 80px;
+      overflow: hidden;
+    }
+    .hero::before {
+      content:'';
+      position:absolute; inset:0;
+      background: radial-gradient(ellipse 80% 70% at 50% 60%, rgba(255,114,143,0.13) 0%, transparent 70%);
+    }
+    .hero-content { position: relative; z-index:2; max-width: 680px; }
+    .hero-logo {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid rgba(255,114,143,0.3);
+      margin-bottom: 20px;
+      animation: hero-float 4s ease-in-out infinite;
+      box-shadow: 0 8px 30px rgba(255,114,143,0.2);
+    }
+    @keyframes hero-float {
+      0%,100%{ transform:translateY(0) rotate(-1deg); }
+      50%{ transform:translateY(-10px) rotate(1deg); }
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(38px, 7vw, 64px);
+      color: var(--text);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    .hero h1 span { color: var(--rose); font-style: italic; }
+    .hero p {
+      font-size: 17px;
+      color: var(--text-light);
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--rose);
+      color: white;
+      padding: 16px 36px;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+      box-shadow: 0 10px 30px rgba(255,114,143,0.35);
+    }
+    .hero-cta:hover {
+      background: var(--rose-dark);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(255,114,143,0.45);
+    }
+
+    /* SEARCH BAR */
+    .search-wrap {
+      position: relative;
+      z-index: 10;
+      max-width: 760px;
+      margin: -28px auto 44px;
+      padding: 0 20px;
+    }
+    .search-inner {
+      background: white;
+      border-radius: 60px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      padding: 8px 8px 8px 24px;
+      gap: 12px;
+    }
+    .search-inner i { color: var(--rose); font-size: 18px; flex-shrink:0; }
+    .search-inner input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: transparent;
+    }
+    .search-inner input::placeholder { color: #c5b4b4; }
+    .sort-select {
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-light);
+      background: transparent;
+      cursor: pointer;
+      padding-right: 4px;
+    }
+    .search-btn {
+      background: var(--rose);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .search-btn:hover { background: var(--rose-dark); }
+
+    /* PRODUCTS SECTION */
+    .products-section {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 20px 80px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: var(--text);
+    }
+    .products-count {
+      font-size: 14px;
+      color: var(--text-light);
+      background: rgba(255,114,143,0.08);
+      padding: 6px 16px;
+      border-radius: 20px;
+    }
+
+    /* GRID */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    @media(max-width:600px){
+      .products-grid { grid-template-columns: 1fr 1fr; gap:14px; }
+    }
+    @media(max-width:400px){
+      .products-grid { grid-template-columns: 1fr; }
+    }
+
+    /* PRODUCT CARD */
+    .product-card {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: card-appear 0.5s ease forwards;
+    }
+    .product-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: var(--shadow-hover);
+    }
+    @keyframes card-appear {
+      to { opacity:1; transform:translateY(0); }
+    }
+    .card-image {
+      position: relative;
+      padding-top: 75%;
+      overflow: hidden;
+      background: var(--cream);
+    }
+    .card-image img {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .product-card:hover .card-image img { transform: scale(1.06); }
+    .card-image .badge {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: var(--rose);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .card-body {
+      padding: 18px 18px 20px;
+    }
+    .card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 14px;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-price {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--rose);
+    }
+    .card-price small {
+      font-size: 12px;
+      color: var(--text-light);
+      font-weight: 400;
+    }
+    .card-order-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--rose);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.25s;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .card-order-btn:hover {
+      background: var(--rose-dark);
+      transform: scale(1.05);
+    }
+
+    /* SKELETON */
+    .skeleton-card {
+      background: white;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .skeleton-img {
+      padding-top: 75%;
+      background: linear-gradient(90deg, #f0e8e8 25%, #fbe8ea 50%, #f0e8e8 75%);
+      background-size: 400% 100%;
+      animation: shimmer 1.4s infinite;
+    }
+    .skeleton-body { padding: 18px; }
+    .skeleton-line {
+      height: 14px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #f0e8e8 25%, #fbe8ea 50%, #f0e8e8 75%);
+      background-size: 400% 100%;
+      animation: shimmer 1.4s infinite;
+      margin-bottom: 10px;
+    }
+    .skeleton-line.short { width: 60%; }
+    .skeleton-line.medium { width: 80%; }
+    @keyframes shimmer {
+      0%{ background-position:200% 0; }
+      100%{ background-position:-200% 0; }
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 80px 20px;
+    }
+    .empty-state .emoji { font-size: 64px; margin-bottom: 16px; }
+    .empty-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .empty-state p { color: var(--text-light); font-size: 15px; }
+
+    /* PAGINATION */
+    .pagination {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 48px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,114,143,0.2);
+      background: white;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .page-btn.active, .page-btn:hover {
+      background: var(--rose);
+      color: white;
+      border-color: var(--rose);
+    }
+
+    /* FLOATING CONTACTS */
+    .floating-contacts {
+      position: fixed;
+      bottom: 28px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .float-btn {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: white;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+      transition: transform 0.25s;
+    }
+    .float-btn:hover { transform: scale(1.12); }
+    .float-btn.wa { background: #25D366; }
+    .float-btn.tg { background: #229ED9; }
+
+    /* FOOTER */
+    .site-footer {
+      background: var(--text);
+      color: rgba(255,255,255,0.7);
+      padding: 48px 24px 32px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .footer-logo img { width: 36px; height: 36px; border-radius: 50%; }
+    .footer-logo span {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: white;
+    }
+    .footer-info { font-size: 14px; line-height: 2; }
+    .footer-info a { color: var(--rose-light); text-decoration: none; }
+    .footer-copy { margin-top: 24px; font-size: 12px; opacity: 0.5; }
+  </style>
+</head>
+<body>
+
+<canvas id="petals-canvas"></canvas>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#">
+      <img src="https://dorosfamd.com/ff.png" alt="Faya Flowers" onerror="this.style.display='none'">
+      <span class="brand-name">Faya Flowers</span>
+    </a>
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('tg')">Тоҷ</button>
+      <button class="lang-btn" onclick="setLang('ru')">Рус</button>
+      <button class="lang-btn" onclick="setLang('en')">Eng</button>
+    </div>
+    <div class="header-contacts">
+      <a href="https://wa.me/992000000000" target="_blank" class="wa" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+      <a href="https://t.me/fayaflowers" target="_blank" class="tg" title="Telegram"><i class="fab fa-telegram"></i></a>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <img src="https://dorosfamd.com/ff.png" class="hero-logo" alt="Faya Flowers"
+         onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22><text y=%22.9em%22 font-size=%2272%22>🌸</text></svg>'">
+    <h1 data-i18n="hero_title">Гулҳои тару тоза барои <span>ҳар лаҳза</span></h1>
+    <p data-i18n="hero_subtitle">Фая Флауэрс — дӯкони гулҳои тароза дар Душанбе. Тартиб, зебоӣ ва муҳаббат дар ҳар гулдаста.</p>
+    <a href="#products" class="hero-cta">
+      <i class="fas fa-seedling"></i>
+      <span data-i18n="hero_cta">Маҳсулотро бинед</span>
+    </a>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-wrap" id="products">
+  <div class="search-inner">
+    <i class="fas fa-search"></i>
+    <input type="text" id="searchInput" placeholder="" data-i18n-placeholder="search_placeholder">
+    <select class="sort-select" id="sortSelect">
+      <option value="newest" data-i18n="sort_new">Навтарин</option>
+      <option value="priceAsc" data-i18n="sort_cheap">Арзон аввал</option>
+      <option value="priceDesc" data-i18n="sort_expensive">Гарон аввал</option>
+    </select>
+    <button class="search-btn" onclick="filterProducts()"><i class="fas fa-sliders-h"></i></button>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products-section">
+  <div class="section-header">
+    <h2 class="section-title" data-i18n="catalog_title">Каталог гулҳо</h2>
+    <span class="products-count" id="productsCount"></span>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+  <div class="pagination" id="pagination"></div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-logo">
+    <img src="https://dorosfamd.com/ff.png" alt="Faya Flowers" onerror="this.style.display='none'">
+    <span>Faya Flowers</span>
+  </div>
+  <div class="footer-info">
+    <p>🌍 Душанбе, Тоҷикистон</p>
+    <p>📞 <a href="tel:+992000000000">+992 00 000-00-00</a></p>
+    <p>🕐 09:00 – 21:00, Ҳар рӯз</p>
+  </div>
+  <p class="footer-copy">© 2025 Faya Flowers. Ҳама ҳуқуқҳо ҳифз шудаанд.</p>
+</footer>
+
+<!-- FLOATING BUTTONS -->
+<div class="floating-contacts">
+  <a href="https://wa.me/992000000000" target="_blank" class="float-btn wa" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+  <a href="https://t.me/fayaflowers" target="_blank" class="float-btn tg" title="Telegram"><i class="fab fa-telegram"></i></a>
+</div>
+
+<script>
+// ==============================
+// CONFIG
+// ==============================
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxgVEtrSgOx5jLZ_js8sMc36FFkfXEHYZBLP97_P7_NoVSsL3plOyih2tsyujlyio40Ow/exec';
+const SPREADSHEET_ID = '1EQnbySxzxx9Gsl3Tob5cTv7gIed40PUifZAyfglk4VM';
+const WHATSAPP_NUMBER = '992000000000';
+const TELEGRAM_USERNAME = 'fayaflowers';
+
+// ==============================
+// i18n
+// ==============================
+const LANGS = {
+  tg: {
+    hero_title: 'Гулҳои тару тоза барои <span>ҳар лаҳза</span>',
+    hero_subtitle: 'Фая Флауэрс — дӯкони гулҳои тароза дар Душанбе. Тартиб, зебоӣ ва муҳаббат дар ҳар гулдаста.',
+    hero_cta: 'Маҳсулотро бинед',
+    search_placeholder: 'Ҷустуҷӯ кунед...',
+    sort_new: 'Навтарин', sort_cheap: 'Арзон аввал', sort_expensive: 'Гарон аввал',
+    catalog_title: 'Каталог гулҳо',
+    found: 'Ёфт шуд', products: 'маҳсулот',
+    order_btn: 'Фармоиш',
+    per_unit: 'як.',
+    empty_title: 'Маҳсулот ёфт нашуд',
+    empty_sub: 'Параметрҳои ҷустуҷӯро иваз кунед',
+    order_msg: 'Салом! Ман мехоҳам фармоиш диҳам: ',
+    somoni: 'СМ',
+  },
+  ru: {
+    hero_title: 'Свежие цветы для <span>каждого момента</span>',
+    hero_subtitle: 'Faya Flowers — магазин свежих цветов в Душанбе. Стиль, красота и любовь в каждом букете.',
+    hero_cta: 'Смотреть каталог',
+    search_placeholder: 'Поиск...',
+    sort_new: 'Новинки', sort_cheap: 'Сначала дешевле', sort_expensive: 'Сначала дороже',
+    catalog_title: 'Каталог цветов',
+    found: 'Найдено', products: 'товаров',
+    order_btn: 'Заказать',
+    per_unit: 'шт.',
+    empty_title: 'Товаров не найдено',
+    empty_sub: 'Попробуйте изменить параметры поиска',
+    order_msg: 'Здравствуйте! Хочу заказать: ',
+    somoni: 'СМ',
+  },
+  en: {
+    hero_title: 'Fresh flowers for <span>every moment</span>',
+    hero_subtitle: 'Faya Flowers — fresh flower shop in Dushanbe. Style, beauty and love in every bouquet.',
+    hero_cta: 'Browse catalog',
+    search_placeholder: 'Search...',
+    sort_new: 'Newest', sort_cheap: 'Price: low-high', sort_expensive: 'Price: high-low',
+    catalog_title: 'Flower Catalog',
+    found: 'Found', products: 'items',
+    order_btn: 'Order',
+    per_unit: 'pc.',
+    empty_title: 'No products found',
+    empty_sub: 'Try adjusting your search',
+    order_msg: 'Hello! I would like to order: ',
+    somoni: 'SM',
+  }
+};
+
+let currentLang = 'tg';
+function t(key) { return LANGS[currentLang][key] || key; }
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.lang-btn').forEach(b => { if(b.textContent.toLowerCase().includes(lang.slice(0,3).toLowerCase())) b.classList.add('active'); });
+  // update static texts
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if(LANGS[lang][key]) el.innerHTML = LANGS[lang][key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.dataset.i18nPlaceholder;
+    if(LANGS[lang][key]) el.placeholder = LANGS[lang][key];
+  });
+  // refresh sort options
+  document.querySelectorAll('#sortSelect option').forEach(opt => {
+    const key = opt.dataset.i18n;
+    if(key && LANGS[lang][key]) opt.textContent = LANGS[lang][key];
+  });
+  renderProducts();
+}
+
+// ==============================
+// DATA
+// ==============================
+let allProducts = [], filteredProducts = [], currentPage = 1;
+const PER_PAGE = 12;
+
+async function loadProducts() {
+  showSkeletons();
+  try {
+    const res = await fetch(`${SCRIPT_URL}?spreadsheetId=${SPREADSHEET_ID}&action=get`);
+    const data = await res.json();
+    if (data && data.products) {
+      allProducts = data.products;
+      filterProducts();
+    } else showEmpty('error');
+  } catch(e) {
+    showEmpty('error');
+  }
+}
+
+function showSkeletons() {
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = Array(8).fill('').map(() => `
+    <div class="skeleton-card">
+      <div class="skeleton-img"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-line medium"></div>
+        <div class="skeleton-line short"></div>
+        <div class="skeleton-line" style="height:32px;border-radius:20px;margin-top:12px;width:80%"></div>
+      </div>
+    </div>`).join('');
+}
+
+function filterProducts() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  filteredProducts = allProducts.filter(p =>
+    (p.productName||'').toLowerCase().includes(q) ||
+    (p.description||'').toLowerCase().includes(q)
+  );
+  filteredProducts.sort((a,b) => {
+    if(sort==='priceAsc') return a.price - b.price;
+    if(sort==='priceDesc') return b.price - a.price;
+    return (b.timestamp||0) - (a.timestamp||0);
+  });
+  const cnt = document.getElementById('productsCount');
+  cnt.textContent = `${t('found')}: ${filteredProducts.length} ${t('products')}`;
+  currentPage = 1;
+  renderProducts();
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  if(!filteredProducts.length) { showEmpty('empty'); return; }
+  const start = (currentPage-1)*PER_PAGE;
+  const page = filteredProducts.slice(start, start+PER_PAGE);
+  grid.innerHTML = page.map((p, i) => {
+    const img = p.image || `https://placehold.co/400x300/ffd6df/FF728F?text=🌸`;
+    const waMsg = encodeURIComponent(t('order_msg') + p.productName);
+    const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${waMsg}`;
+    return `
+    <div class="product-card" style="animation-delay:${i*60}ms">
+      <div class="card-image">
+        <img src="${img}" alt="${p.productName}" loading="lazy"
+             onerror="this.src='https://placehold.co/400x300/ffd6df/FF728F?text=🌸'">
+        ${p.price > 100 ? '<div class="badge">✨ Premium</div>' : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-name">${p.productName}</div>
+        <div class="card-desc">${p.description||''}</div>
+        <div class="card-footer">
+          <div class="card-price">${Number(p.price).toLocaleString()} <small>${t('somoni')}</small></div>
+          <a href="${waLink}" target="_blank" class="card-order-btn">
+            <i class="fab fa-whatsapp"></i> ${t('order_btn')}
+          </a>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  renderPagination();
+}
+
+function showEmpty(type) {
+  const grid = document.getElementById('productsGrid');
+  document.getElementById('pagination').innerHTML = '';
+  if(type==='error') {
+    grid.innerHTML = `<div class="empty-state"><div class="emoji">😔</div><h3>Хатогӣ ба амал омад</h3><p>Саҳифаро навсозӣ кунед</p></div>`;
+  } else {
+    grid.innerHTML = `<div class="empty-state"><div class="emoji">🌸</div><h3>${t('empty_title')}</h3><p>${t('empty_sub')}</p></div>`;
+  }
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredProducts.length / PER_PAGE);
+  const pg = document.getElementById('pagination');
+  if(total<=1){ pg.innerHTML=''; return; }
+  pg.innerHTML = Array.from({length:total},(_,i)=>i+1).map(i=>
+    `<button class="page-btn ${i===currentPage?'active':''}" onclick="gotoPage(${i})">${i}</button>`
+  ).join('');
+}
+function gotoPage(p){ currentPage=p; renderProducts(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+document.getElementById('searchInput').addEventListener('input', filterProducts);
+document.getElementById('sortSelect').addEventListener('change', filterProducts);
+
+// ==============================
+// PETALS
+// ==============================
+(function(){
+  const canvas = document.getElementById('petals-canvas');
+  const ctx = canvas.getContext('2d');
+  let W,H,petals=[];
+  const COLORS=['#FF728F','#ffb3c1','#ffd6df','#ffecb3','#ffe0cc'];
+  function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+  resize(); window.addEventListener('resize',resize);
+  class Petal {
+    constructor(){
+      this.reset(true);
+    }
+    reset(init){
+      this.x = Math.random()*W;
+      this.y = init ? Math.random()*H : -20;
+      this.r = 4 + Math.random()*8;
+      this.color = COLORS[Math.floor(Math.random()*COLORS.length)];
+      this.vx = (Math.random()-0.5)*0.6;
+      this.vy = 0.5 + Math.random()*1.2;
+      this.angle = Math.random()*Math.PI*2;
+      this.spin = (Math.random()-0.5)*0.05;
+      this.opacity = 0.5 + Math.random()*0.4;
+    }
+    draw(){
+      ctx.save();
+      ctx.globalAlpha = this.opacity;
+      ctx.translate(this.x,this.y);
+      ctx.rotate(this.angle);
+      ctx.beginPath();
+      ctx.ellipse(0,0,this.r,this.r*0.55,0,0,Math.PI*2);
+      ctx.fillStyle = this.color;
+      ctx.fill();
+      ctx.restore();
+    }
+    update(){
+      this.x += this.vx;
+      this.y += this.vy;
+      this.angle += this.spin;
+      if(this.y>H+20) this.reset(false);
+    }
+  }
+  for(let i=0;i<40;i++) petals.push(new Petal());
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    petals.forEach(p=>{ p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// ==============================
+// INIT
+// ==============================
+document.addEventListener('DOMContentLoaded', ()=>{
+  setLang('tg');
+  loadProducts();
+});
+</script>
+</body>
+</html>
