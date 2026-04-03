@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faya Flowers — Admin</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rose: #FF728F;
+      --rose-dark: #e85a78;
+      --rose-light: #ffd6df;
+      --cream: #FFF3C3;
+      --cream-dark: #f5e8a8;
+      --text: #3a2c2c;
+      --text-light: #8a7070;
+      --white: #ffffff;
+      --shadow: 0 8px 30px rgba(255,114,143,0.1);
+      --shadow-lg: 0 20px 50px rgba(255,114,143,0.16);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'DM Sans',sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* PETALS */
+    #petals-canvas {
+      position:fixed; top:0; left:0;
+      width:100%; height:100%;
+      pointer-events:none; z-index:0;
+    }
+
+    /* HEADER */
+    .admin-header {
+      position:sticky; top:0; z-index:100;
+      background: rgba(255,243,195,0.9);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(255,114,143,0.15);
+      padding:16px 28px;
+    }
+    .header-inner {
+      max-width:1280px; margin:0 auto;
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+    }
+    .brand {
+      display:flex; align-items:center; gap:10px;
+    }
+    .brand img {
+      width:40px; height:40px;
+      border-radius:50%; object-fit:cover;
+    }
+    .brand-name {
+      font-family:'Playfair Display',serif;
+      font-size:20px; color:var(--rose);
+    }
+    .brand-name small {
+      font-family:'DM Sans',sans-serif;
+      font-size:12px; color:var(--text-light);
+      display:block; margin-top:-2px;
+    }
+    .stat-pill {
+      background:var(--rose);
+      color:white;
+      border-radius:30px;
+      padding:8px 20px;
+      font-size:14px;
+      font-weight:600;
+      display:flex; align-items:center; gap:8px;
+    }
+    .stat-pill i { font-size:16px; }
+
+    /* MAIN LAYOUT */
+    .admin-main {
+      position:relative; z-index:1;
+      max-width:1280px; margin:0 auto;
+      padding:36px 20px 80px;
+      display:grid;
+      grid-template-columns:340px 1fr;
+      gap:28px;
+      align-items:start;
+    }
+    @media(max-width:900px){
+      .admin-main { grid-template-columns:1fr; }
+    }
+
+    /* FORM PANEL */
+    .form-panel {
+      background:white;
+      border-radius:28px;
+      padding:28px;
+      box-shadow:var(--shadow-lg);
+      position:sticky; top:90px;
+    }
+    .panel-title {
+      font-family:'Playfair Display',serif;
+      font-size:22px; color:var(--text);
+      margin-bottom:24px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .panel-title i { color:var(--rose); }
+
+    .form-group {
+      margin-bottom:16px;
+    }
+    label {
+      display:block;
+      font-size:13px;
+      font-weight:600;
+      color:var(--text-light);
+      margin-bottom:6px;
+      text-transform:uppercase;
+      letter-spacing:0.4px;
+    }
+    label span { color:var(--rose); }
+    input[type=text], input[type=number], input[type=tel], textarea, select {
+      width:100%;
+      border:2px solid #f0e4e4;
+      border-radius:14px;
+      padding:13px 16px;
+      font-size:14px;
+      font-family:'DM Sans',sans-serif;
+      color:var(--text);
+      background:var(--cream);
+      transition:all 0.25s;
+      outline:none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color:var(--rose);
+      background:white;
+      box-shadow:0 0 0 3px rgba(255,114,143,0.1);
+    }
+    textarea { resize:vertical; min-height:80px; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+    /* IMAGE UPLOAD */
+    .image-upload-area {
+      border:2px dashed rgba(255,114,143,0.3);
+      border-radius:16px;
+      padding:20px;
+      text-align:center;
+      cursor:pointer;
+      transition:all 0.25s;
+      background:rgba(255,114,143,0.03);
+      position:relative;
+    }
+    .image-upload-area:hover {
+      border-color:var(--rose);
+      background:rgba(255,114,143,0.06);
+    }
+    .image-upload-area input {
+      position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;
+    }
+    .image-upload-area i { font-size:28px; color:var(--rose); margin-bottom:8px; display:block; }
+    .image-upload-area p { font-size:13px; color:var(--text-light); }
+    #imagePreview img {
+      width:100%; border-radius:12px; margin-top:12px;
+      object-fit:cover; max-height:160px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      border:none; border-radius:50px;
+      padding:14px 28px;
+      font-size:15px; font-weight:600;
+      cursor:pointer;
+      font-family:'DM Sans',sans-serif;
+      transition:all 0.25s;
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn-primary {
+      background:var(--rose); color:white;
+      width:100%; justify-content:center;
+      box-shadow:0 8px 20px rgba(255,114,143,0.3);
+    }
+    .btn-primary:hover {
+      background:var(--rose-dark);
+      transform:translateY(-2px);
+      box-shadow:0 12px 28px rgba(255,114,143,0.4);
+    }
+    .btn-ghost {
+      background:transparent; color:var(--text-light);
+      border:2px solid #f0e4e4;
+    }
+    .btn-ghost:hover { border-color:var(--rose); color:var(--rose); }
+
+    /* TABLE PANEL */
+    .table-panel {
+      background:white;
+      border-radius:28px;
+      overflow:hidden;
+      box-shadow:var(--shadow-lg);
+    }
+    .table-top {
+      padding:24px 28px;
+      border-bottom:1px solid #f5eaea;
+      display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    }
+    .search-field {
+      flex:1; min-width:200px;
+      position:relative;
+    }
+    .search-field i {
+      position:absolute; left:14px; top:50%; transform:translateY(-50%);
+      color:var(--rose); font-size:15px;
+    }
+    .search-field input {
+      padding:11px 16px 11px 40px;
+      background:var(--cream);
+      border-radius:30px;
+      border:2px solid transparent;
+    }
+    .search-field input:focus { border-color:var(--rose); background:white; }
+
+    /* PRODUCT LIST */
+    .product-list { }
+    .product-row {
+      display:grid;
+      grid-template-columns:70px 1fr auto auto;
+      align-items:center;
+      gap:16px;
+      padding:16px 28px;
+      border-bottom:1px solid #f5eaea;
+      transition:background 0.2s;
+    }
+    .product-row:hover { background:rgba(255,114,143,0.03); }
+    .product-row:last-child { border-bottom:none; }
+    .row-img {
+      width:60px; height:60px;
+      border-radius:14px;
+      object-fit:cover;
+      background:var(--cream);
+    }
+    .row-info h4 {
+      font-size:15px; font-weight:600; color:var(--text);
+      margin-bottom:3px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      max-width:220px;
+    }
+    .row-info p { font-size:13px; color:var(--text-light); }
+    .row-price {
+      font-size:16px; font-weight:700; color:var(--rose);
+      white-space:nowrap;
+    }
+    .row-actions { display:flex; gap:8px; }
+    .action-btn {
+      width:36px; height:36px;
+      border:none; border-radius:50%;
+      cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      font-size:14px; transition:all 0.2s;
+    }
+    .action-btn.edit { background:rgba(255,114,143,0.1); color:var(--rose); }
+    .action-btn.edit:hover { background:var(--rose); color:white; }
+    .action-btn.del { background:rgba(220,50,50,0.08); color:#e05555; }
+    .action-btn.del:hover { background:#e05555; color:white; }
+
+    /* SKELETON */
+    .skeleton-row {
+      display:grid;
+      grid-template-columns:70px 1fr 80px 80px;
+      align-items:center; gap:16px;
+      padding:16px 28px;
+      border-bottom:1px solid #f5eaea;
+    }
+    .sk { border-radius:8px; animation:shimmer 1.4s infinite;
+      background:linear-gradient(90deg,#f0e8e8 25%,#fbe8ea 50%,#f0e8e8 75%);
+      background-size:400% 100%; }
+    .sk-sq { width:60px; height:60px; border-radius:14px; }
+    .sk-line { height:14px; }
+    .sk-line.s60 { width:60%; }
+    .sk-line.s40 { width:40%; margin-top:6px; }
+    @keyframes shimmer{
+      0%{background-position:200% 0} 100%{background-position:-200% 0}
+    }
+
+    /* PAGINATION */
+    .pagination {
+      display:flex; gap:8px; justify-content:center;
+      padding:24px;
+    }
+    .page-btn {
+      width:36px; height:36px;
+      border-radius:50%; border:2px solid rgba(255,114,143,0.2);
+      background:white; color:var(--text);
+      font-size:13px; font-weight:600;
+      cursor:pointer; transition:all 0.2s;
+      font-family:'DM Sans',sans-serif;
+    }
+    .page-btn.active, .page-btn:hover { background:var(--rose); color:white; border-color:var(--rose); }
+
+    /* EMPTY */
+    .empty-state {
+      text-align:center; padding:60px 20px;
+    }
+    .empty-state .emoji { font-size:48px; margin-bottom:12px; }
+    .empty-state p { color:var(--text-light); font-size:15px; }
+
+    /* NOTIFICATIONS */
+    .notification {
+      position:fixed; top:24px; right:24px;
+      background:white; border-radius:16px;
+      padding:16px 20px; box-shadow:var(--shadow-lg);
+      display:flex; align-items:center; gap:12px;
+      z-index:9999; min-width:280px;
+      animation:notif-in 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    .notification.success i { color:#4CAF50; }
+    .notification.error i { color:#e05555; }
+    .notification i { font-size:22px; }
+    .notif-title { font-weight:700; font-size:14px; }
+    .notif-msg { font-size:13px; color:var(--text-light); }
+    @keyframes notif-in {
+      from { opacity:0; transform:translateX(60px); }
+      to { opacity:1; transform:translateX(0); }
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(58,44,44,0.3); z-index:500;
+      backdrop-filter:blur(4px);
+      align-items:center; justify-content:center;
+    }
+    .modal-overlay.open { display:flex; }
+    .modal-box {
+      background:white; border-radius:28px;
+      padding:32px; max-width:480px; width:90%;
+      box-shadow:var(--shadow-lg);
+      animation:modal-in 0.3s ease;
+    }
+    @keyframes modal-in{
+      from{opacity:0;transform:scale(0.92)}
+      to{opacity:1;transform:scale(1)}
+    }
+    .modal-header {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:24px;
+    }
+    .modal-header h3 {
+      font-family:'Playfair Display',serif;
+      font-size:22px; color:var(--text);
+    }
+    .modal-close {
+      background:none; border:none;
+      font-size:22px; color:var(--text-light);
+      cursor:pointer; padding:4px;
+    }
+    .modal-footer { display:flex; gap:12px; margin-top:24px; }
+    .modal-footer .btn { flex:1; justify-content:center; }
+  </style>
+</head>
+<body>
+
+<canvas id="petals-canvas"></canvas>
+
+<!-- HEADER -->
+<header class="admin-header">
+  <div class="header-inner">
+    <div class="brand">
+      <img src="https://dorosfamd.com/ff.png" alt="Faya Flowers"
+           onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><text y=%22.9em%22 font-size=%2236%22>🌸</text></svg>'">
+      <div>
+        <div class="brand-name">Faya Flowers <small>Admin Panel</small></div>
+      </div>
+    </div>
+    <div class="stat-pill">
+      <i class="fas fa-seedling"></i>
+      <span id="totalCount">0</span> товаров
+    </div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="admin-main">
+
+  <!-- ADD / EDIT FORM -->
+  <aside class="form-panel">
+    <h2 class="panel-title"><i class="fas fa-plus-circle"></i> <span id="formTitle">Добавить товар</span></h2>
+
+    <form id="productForm">
+      <div class="form-group">
+        <label>Название <span>*</span></label>
+        <input type="text" id="productName" placeholder="Букет роз, Тюльпаны..." required>
+      </div>
+      <div class="form-group">
+        <label>Описание</label>
+        <textarea id="description" placeholder="Краткое описание..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Цена (СМ) <span>*</span></label>
+          <input type="number" id="price" placeholder="0" min="0" required>
+        </div>
+        <div class="form-group">
+          <label>Город</label>
+          <select id="city">
+            <option value="Душанбе">Душанбе</option>
+            <option value="Худжанд">Худжанд</option>
+            <option value="Бохтар">Бохтар</option>
+            <option value="Куляб">Куляб</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Телефон <span>*</span></label>
+        <input type="tel" id="phone" placeholder="+992 ...">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>WhatsApp</label>
+          <input type="text" id="whatsapp" placeholder="wa.me/...">
+        </div>
+        <div class="form-group">
+          <label>Telegram</label>
+          <input type="text" id="telegram" placeholder="t.me/...">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Instagram</label>
+          <input type="text" id="instagram" placeholder="instagram.com/...">
+        </div>
+        <div class="form-group">
+          <label>TikTok</label>
+          <input type="text" id="tiktok" placeholder="tiktok.com/...">
+        </div>
+      </div>
+      <input type="hidden" id="category" value="flowers">
+      <div class="form-group">
+        <label>Фото</label>
+        <div class="image-upload-area">
+          <input type="file" id="image" accept="image/*" onchange="previewImage(this)">
+          <i class="fas fa-camera"></i>
+          <p>Нажмите или перетащите фото</p>
+        </div>
+        <div id="imagePreview"></div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="submitBtn">
+        <i class="fas fa-check"></i> Сохранить товар
+      </button>
+      <button type="button" class="btn btn-ghost" id="cancelBtn" style="width:100%;justify-content:center;margin-top:10px;display:none" onclick="resetForm()">
+        Отмена
+      </button>
+    </form>
+  </aside>
+
+  <!-- PRODUCTS TABLE -->
+  <section>
+    <div class="table-panel">
+      <div class="table-top">
+        <div class="search-field">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="Поиск по товарам...">
+        </div>
+      </div>
+      <div id="productList"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </section>
+</main>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Удалить товар?</h3>
+      <button class="modal-close" onclick="closeDeleteModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <p style="color:var(--text-light);font-size:15px">Это действие нельзя отменить.</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeDeleteModal()">Отмена</button>
+      <button class="btn btn-primary" id="confirmDeleteBtn" style="background:#e05555;box-shadow:none">
+        <i class="fas fa-trash"></i> Удалить
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==============================
+// CONFIG
+// ==============================
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxgVEtrSgOx5jLZ_js8sMc36FFkfXEHYZBLP97_P7_NoVSsL3plOyih2tsyujlyio40Ow/exec';
+const SPREADSHEET_ID = '1EQnbySxzxx9Gsl3Tob5cTv7gIed40PUifZAyfglk4VM';
+
+let allProducts=[], filteredProducts=[], currentPage=1, editingId=null, deleteTargetId=null;
+const PER_PAGE=10;
+
+// ==============================
+// LOAD
+// ==============================
+async function loadProducts(){
+  showSkeletons();
+  try {
+    const res = await fetch(`${SCRIPT_URL}?spreadsheetId=${SPREADSHEET_ID}&action=get`);
+    const data = await res.json();
+    if(data && data.products){
+      allProducts = data.products;
+      document.getElementById('totalCount').textContent = allProducts.length;
+      filterProducts();
+    } else renderError();
+  } catch(e){ renderError(); }
+}
+
+function filterProducts(){
+  const q = (document.getElementById('searchInput').value||'').toLowerCase();
+  filteredProducts = allProducts.filter(p =>
+    (p.productName||'').toLowerCase().includes(q) ||
+    (p.description||'').toLowerCase().includes(q)
+  );
+  currentPage=1;
+  renderList();
+}
+
+function showSkeletons(){
+  const list = document.getElementById('productList');
+  list.innerHTML = Array(6).fill('').map(()=>`
+    <div class="skeleton-row">
+      <div class="sk sk-sq"></div>
+      <div>
+        <div class="sk sk-line s60"></div>
+        <div class="sk sk-line s40"></div>
+      </div>
+      <div class="sk sk-line" style="width:60px;height:24px"></div>
+      <div class="sk sk-line" style="width:70px;height:36px;border-radius:18px"></div>
+    </div>`).join('');
+}
+
+function renderList(){
+  const list = document.getElementById('productList');
+  if(!filteredProducts.length){
+    list.innerHTML=`<div class="empty-state"><div class="emoji">🌸</div><p>Товаров не найдено</p></div>`;
+    document.getElementById('pagination').innerHTML='';
+    return;
+  }
+  const start=(currentPage-1)*PER_PAGE;
+  const page=filteredProducts.slice(start, start+PER_PAGE);
+  list.innerHTML = page.map(p=>{
+    const img = p.image||`https://placehold.co/60x60/ffd6df/FF728F?text=🌸`;
+    return `
+    <div class="product-row">
+      <img src="${img}" class="row-img" onerror="this.src='https://placehold.co/60x60/ffd6df/FF728F?text=🌸'" loading="lazy">
+      <div class="row-info">
+        <h4>${p.productName||'—'}</h4>
+        <p>${p.city||''} ${p.phone?'· '+p.phone:''}</p>
+      </div>
+      <div class="row-price">${Number(p.price||0).toLocaleString()} СМ</div>
+      <div class="row-actions">
+        <button class="action-btn edit" onclick="editProduct('${p.id}')" title="Редактировать"><i class="fas fa-pen"></i></button>
+        <button class="action-btn del" onclick="confirmDelete('${p.id}')" title="Удалить"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+  renderPagination();
+}
+
+function renderError(){
+  document.getElementById('productList').innerHTML=`<div class="empty-state"><div class="emoji">😔</div><p>Ошибка загрузки. Проверьте соединение.</p></div>`;
+}
+
+function renderPagination(){
+  const total=Math.ceil(filteredProducts.length/PER_PAGE);
+  const pg=document.getElementById('pagination');
+  if(total<=1){ pg.innerHTML=''; return; }
+  pg.innerHTML=Array.from({length:total},(_,i)=>i+1).map(i=>
+    `<button class="page-btn ${i===currentPage?'active':''}" onclick="gotoPage(${i})">${i}</button>`
+  ).join('');
+}
+function gotoPage(p){ currentPage=p; renderList(); }
+
+// ==============================
+// FORM
+// ==============================
+function resetForm(){
+  editingId=null;
+  document.getElementById('productForm').reset();
+  document.getElementById('imagePreview').innerHTML='';
+  document.getElementById('formTitle').textContent='Добавить товар';
+  document.getElementById('submitBtn').innerHTML='<i class="fas fa-check"></i> Сохранить товар';
+  document.getElementById('cancelBtn').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function editProduct(id){
+  const p = allProducts.find(x=>x.id===id);
+  if(!p) return;
+  editingId=id;
+  document.getElementById('productName').value=p.productName||'';
+  document.getElementById('description').value=p.description||'';
+  document.getElementById('price').value=p.price||'';
+  document.getElementById('city').value=p.city||'Душанбе';
+  document.getElementById('phone').value=p.phone||'';
+  document.getElementById('whatsapp').value=p.whatsapp||'';
+  document.getElementById('telegram').value=p.telegram||'';
+  document.getElementById('instagram').value=p.instagram||'';
+  document.getElementById('tiktok').value=p.tiktok||'';
+  if(p.image){
+    document.getElementById('imagePreview').innerHTML=`<img src="${p.image}" alt="preview">`;
+  }
+  document.getElementById('formTitle').textContent='Редактировать товар';
+  document.getElementById('submitBtn').innerHTML='<i class="fas fa-pen"></i> Обновить товар';
+  document.getElementById('cancelBtn').style.display='flex';
+  document.querySelector('.form-panel').scrollIntoView({behavior:'smooth'});
+}
+
+document.getElementById('productForm').addEventListener('submit', async(e)=>{
+  e.preventDefault();
+  const name=document.getElementById('productName').value;
+  const price=document.getElementById('price').value;
+  const phone=document.getElementById('phone').value;
+  if(!name||!price||!phone){
+    showNotification('Ошибка','Заполните обязательные поля','error');
+    return;
+  }
+  const imageFile=document.getElementById('image').files[0];
+  if(!editingId && !imageFile){
+    showNotification('Ошибка','Добавьте фото товара','error');
+    return;
+  }
+  const btn=document.getElementById('submitBtn');
+  btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+  btn.disabled=true;
+  try {
+    let imageBase64='';
+    if(imageFile){
+      imageBase64=await new Promise(res=>{
+        const r=new FileReader();
+        r.onloadend=()=>res(r.result);
+        r.readAsDataURL(imageFile);
+      });
+    } else if(editingId){
+      const p=allProducts.find(x=>x.id===editingId);
+      imageBase64=p.image||'';
+    }
+    const payload={
+      spreadsheetId:SPREADSHEET_ID,
+      action:editingId?'update':'add',
+      id:editingId,
+      productName:name,
+      description:document.getElementById('description').value,
+      image:imageBase64,
+      price,
+      city:document.getElementById('city').value,
+      phone,
+      category:'flowers',
+      tiktok:document.getElementById('tiktok').value,
+      whatsapp:document.getElementById('whatsapp').value,
+      telegram:document.getElementById('telegram').value,
+      instagram:document.getElementById('instagram').value
+    };
+    await fetch(SCRIPT_URL,{
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    showNotification('Успешно!', editingId?'Товар обновлён':'Товар добавлен','success');
+    resetForm();
+    setTimeout(loadProducts, 1200);
+  } catch(err){
+    showNotification('Ошибка','Не удалось сохранить','error');
+  }
+  btn.innerHTML='<i class="fas fa-check"></i> Сохранить товар';
+  btn.disabled=false;
+});
+
+// ==============================
+// DELETE
+// ==============================
+function confirmDelete(id){
+  deleteTargetId=id;
+  document.getElementById('deleteModal').classList.add('open');
+}
+function closeDeleteModal(){
+  document.getElementById('deleteModal').classList.remove('open');
+  deleteTargetId=null;
+}
+document.getElementById('confirmDeleteBtn').onclick=async()=>{
+  if(!deleteTargetId) return;
+  try {
+    await fetch(`${SCRIPT_URL}?spreadsheetId=${SPREADSHEET_ID}&action=delete&id=${deleteTargetId}`,{method:'POST'});
+    showNotification('Удалено','Товар успешно удалён','success');
+    closeDeleteModal();
+    setTimeout(loadProducts, 800);
+  } catch(e){
+    showNotification('Ошибка','Не удалось удалить','error');
+  }
+};
+window.addEventListener('click',e=>{
+  if(e.target===document.getElementById('deleteModal')) closeDeleteModal();
+});
+
+// ==============================
+// IMAGE PREVIEW
+// ==============================
+function previewImage(input){
+  const preview=document.getElementById('imagePreview');
+  preview.innerHTML='';
+  if(input.files&&input.files[0]){
+    const r=new FileReader();
+    r.onload=e=>{
+      const img=document.createElement('img');
+      img.src=e.target.result;
+      preview.appendChild(img);
+    };
+    r.readAsDataURL(input.files[0]);
+  }
+}
+
+// ==============================
+// NOTIFICATIONS
+// ==============================
+function showNotification(title, msg, type='success'){
+  const n=document.createElement('div');
+  n.className=`notification ${type}`;
+  n.innerHTML=`
+    <i class="fas ${type==='success'?'fa-check-circle':'fa-exclamation-circle'}"></i>
+    <div><div class="notif-title">${title}</div><div class="notif-msg">${msg}</div></div>`;
+  document.body.appendChild(n);
+  setTimeout(()=>n.remove(),3500);
+}
+
+// ==============================
+// SEARCH EVENT
+// ==============================
+document.getElementById('searchInput').addEventListener('input', filterProducts);
+
+// ==============================
+// PETALS
+// ==============================
+(function(){
+  const canvas=document.getElementById('petals-canvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,petals=[];
+  const COLORS=['#FF728F','#ffb3c1','#ffd6df','#ffecb3'];
+  function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+  resize(); window.addEventListener('resize',resize);
+  class Petal{
+    constructor(){ this.reset(true); }
+    reset(init){
+      this.x=Math.random()*W;
+      this.y=init?Math.random()*H:-20;
+      this.r=3+Math.random()*6;
+      this.color=COLORS[Math.floor(Math.random()*COLORS.length)];
+      this.vx=(Math.random()-.5)*.5;
+      this.vy=.4+Math.random()*.8;
+      this.angle=Math.random()*Math.PI*2;
+      this.spin=(Math.random()-.5)*.04;
+      this.opacity=.4+Math.random()*.35;
+    }
+    draw(){
+      ctx.save(); ctx.globalAlpha=this.opacity;
+      ctx.translate(this.x,this.y); ctx.rotate(this.angle);
+      ctx.beginPath(); ctx.ellipse(0,0,this.r,this.r*.55,0,0,Math.PI*2);
+      ctx.fillStyle=this.color; ctx.fill(); ctx.restore();
+    }
+    update(){ this.x+=this.vx; this.y+=this.vy; this.angle+=this.spin; if(this.y>H+20) this.reset(false); }
+  }
+  for(let i=0;i<30;i++) petals.push(new Petal());
+  function loop(){ ctx.clearRect(0,0,W,H); petals.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(loop); }
+  loop();
+})();
+
+// ==============================
+// INIT
+// ==============================
+document.addEventListener('DOMContentLoaded', loadProducts);
+</script>
+</body>
+</html>
